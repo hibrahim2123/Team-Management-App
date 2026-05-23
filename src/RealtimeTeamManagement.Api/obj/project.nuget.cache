@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "0UcDPuOv+6c=",
+  "success": true,
+  "projectFilePath": "c:\\Users\\MSI\\Desktop\\HangMan\\src\\RealtimeTeamManagement.Api\\RealtimeTeamManagement.Api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\MSI\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.1\\microsoft.aspnetcore.openapi.10.0.1.nupkg.sha512",
+    "C:\\Users\\MSI\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

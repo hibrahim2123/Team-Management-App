@@ -1,0 +1,158 @@
+<main class="shell">
+  <section class="hero-panel">
+    <div>
+      <p class="eyebrow">Realtime software team workspace</p>
+      <h1>{{ title }}</h1>
+      <p class="hero-copy">
+        Angular task board, .NET API and SignalR hub are wired for live updates.
+        This is the first vertical slice for sprint coordination.
+      </p>
+    </div>
+
+    <div class="hero-stats">
+      <article>
+        <span>Total tasks</span>
+        <strong>{{ totalTasks() }}</strong>
+      </article>
+      <article>
+        <span>Connection</span>
+        <strong [class.live]="connectionState() === 'Live'">{{ connectionState() }}</strong>
+      </article>
+      <article>
+        <span>Last sync</span>
+        <strong>{{ board()?.lastUpdatedAt | date: 'shortTime' }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <section class="workspace-grid">
+    <aside class="composer-panel">
+      <div class="panel-header">
+        <h2>Create task</h2>
+        <span class="status-chip" [class.pending]="isConnecting()">{{ connectionState() }}</span>
+      </div>
+
+      <label>
+        <span>Title</span>
+        <input
+          type="text"
+          [(ngModel)]="draftTask.title"
+          placeholder="Example: Build team workload widget"
+        />
+      </label>
+
+      <label>
+        <span>Description</span>
+        <textarea
+          rows="4"
+          [(ngModel)]="draftTask.description"
+          placeholder="Describe scope, blockers and expected output"
+        ></textarea>
+      </label>
+
+      <div class="field-row">
+        <label>
+          <span>Assignee</span>
+          <input
+            type="text"
+            [(ngModel)]="draftTask.assignee"
+            placeholder="Team member"
+          />
+        </label>
+
+        <label>
+          <span>Due date</span>
+          <input
+            type="date"
+            [(ngModel)]="draftTask.dueDate"
+          />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label>
+          <span>Priority</span>
+          <select [(ngModel)]="draftTask.priority">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Initial status</span>
+          <select [(ngModel)]="draftTask.status">
+            @for (column of statusMeta; track column.key) {
+              <option [value]="column.key">{{ column.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <button type="button" (click)="createTask()" [disabled]="isSaving()">
+        {{ isSaving() ? 'Saving...' : 'Add to board' }}
+      </button>
+
+      @if (errorMessage()) {
+        <p class="feedback error">{{ errorMessage() }}</p>
+      }
+    </aside>
+
+    <section class="board-panel">
+      <div class="panel-header">
+        <h2>Task board</h2>
+        @if (isLoading()) {
+          <span class="feedback">Loading board...</span>
+        }
+      </div>
+
+      <div class="board-columns">
+        @for (column of statusMeta; track column.key) {
+          <article class="column" [attr.data-tone]="column.tone">
+            <header>
+              <div>
+                <p>{{ column.label }}</p>
+                <strong>{{ tasksFor(column.key).length }}</strong>
+              </div>
+            </header>
+
+            <div class="task-list">
+              @for (task of tasksFor(column.key); track task.id) {
+                <section class="task-card">
+                  <div class="task-card-header">
+                    <span class="priority">{{ task.priority }}</span>
+                    <span>{{ task.dueDate | date: 'MMM d' }}</span>
+                  </div>
+
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.description }}</p>
+
+                  <footer>
+                    <div>
+                      <span class="label">Owner</span>
+                      <strong>{{ task.assignee }}</strong>
+                    </div>
+
+                    <label>
+                      <span class="label">Move</span>
+                      <select [ngModel]="task.status" (ngModelChange)="moveTask(task, $event)">
+                        @for (target of statusMeta; track target.key) {
+                          <option [value]="target.key">{{ target.label }}</option>
+                        }
+                      </select>
+                    </label>
+                  </footer>
+                </section>
+              } @empty {
+                <div class="empty-state">
+                  <span>No tasks yet</span>
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  </section>
+</main>
